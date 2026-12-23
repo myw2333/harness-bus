@@ -39,19 +39,6 @@ jobs:
       - name: Verify workspace version & CLI docs consistency
         run: npm run release:check
 
-      - name: Exercise the Pi fallback with both macOS temp paths
-        run: |
-          node --version
-          tmp="$(getconf DARWIN_USER_TEMP_DIR)"
-          test_file=packages/agentd/test/unit/integrations-test.mjs
-          alias_dir="${tmp#/private}"
-          canonical_dir="$(realpath "$tmp")"
-          test "$alias_dir" != "$canonical_dir"
-          test "$(realpath "$alias_dir")" = "$canonical_dir"
-          echo 'Checking /var and /private/var aliases'
-          TMPDIR="$alias_dir" node "$test_file"
-          TMPDIR="$canonical_dir" node "$test_file"
-
       - name: Run drivers, preflight & all agentd unit suites
         run: npm run test:ci
 
@@ -69,3 +56,20 @@ jobs:
 
       - name: Verify standalone release package & CLI smoke test
         run: node scripts/release.mjs verify-bundle
+
+      - name: Exercise the Pi fallback with both macOS temp paths
+        run: |
+          node --version
+          # Match npm run for the separate /hbus handler test in the same file.
+          export PATH="$PWD/node_modules/.bin:$PATH"
+          command -v hbus
+          tmp="$(getconf DARWIN_USER_TEMP_DIR)"
+          test_file=packages/agentd/test/unit/integrations-test.mjs
+          alias_dir="${tmp#/private}"
+          canonical_dir="$(realpath "$tmp")"
+          test "$alias_dir" != "$canonical_dir"
+          test "$(realpath "$alias_dir")" = "$canonical_dir"
+          echo 'Checking the /var alias'
+          TMPDIR="$alias_dir" node "$test_file"
+          echo "Checking the canonical path"
+          TMPDIR="$canonical_dir" node "$test_file"
