@@ -1,5 +1,5 @@
 name: CI & Delivery Gate
-run-name: 'PR #152 · macOS · ea01b5c'
+run-name: 'PR #152 · macOS 26 Intel · ea01b5c'
 
 on:
   push:
@@ -10,8 +10,8 @@ permissions:
 
 jobs:
   cross-platform-gate:
-    name: Cross-Platform Gate (macos-latest)
-    runs-on: macos-latest
+    name: Cross-Platform Gate (macos-26-intel)
+    runs-on: macos-26-intel
     timeout-minutes: 20
     steps:
       - name: Checkout repository
